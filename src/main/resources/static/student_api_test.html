@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student API Tester</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        input, button { margin: 5px; padding: 5px; }
+        pre { background: #f4f4f4; padding: 10px; }
+    </style>
+</head>
+<body>
+
+<h2>🎓 Student API Tester</h2>
+
+<!-- Add New Student -->
+<h3>Add New Student</h3>
+Name: <input id="name"><br>
+Email: <input id="email"><br>
+Age: <input id="age" type="number"><br>
+<button onclick="addStudent()">Add</button>
+
+<hr>
+
+<!-- Show All Students -->
+<h3>All Students</h3>
+<button onclick="getAllStudents()">Refresh</button>
+<pre id="output"></pre>
+
+<hr>
+
+<!-- Delete Student -->
+<h3>Delete Student by ID</h3>
+Student ID: <input id="deleteId" type="number">
+<button onclick="deleteStudent()">Delete</button>
+
+<hr>
+
+<!-- Update Student -->
+<h3>Update Student by ID</h3>
+ID: <input id="updateId" type="number"><br>
+New Name: <input id="updateName"><br>
+New Email: <input id="updateEmail"><br>
+New Age: <input id="updateAge" type="number"><br>
+<button onclick="updateStudent()">Update</button>
+
+<script>
+    const apiUrl = 'http://localhost:8080/students';
+
+    // GET: Fetch all students
+    function getAllStudents() {
+        fetch(apiUrl)
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('output').innerText = JSON.stringify(data, null, 2);
+            });
+    }
+
+    // POST: Add new student
+    function addStudent() {
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const age = parseInt(document.getElementById('age').value) || 0;
+
+        fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, age })
+        })
+            .then(res => res.json())
+            .then(() => getAllStudents());
+    }
+
+    // DELETE: Delete student by ID
+    function deleteStudent() {
+        const id = document.getElementById('deleteId').value;
+        fetch(`${apiUrl}/${id}`, { method: 'DELETE' })
+            .then(() => getAllStudents());
+    }
+
+    // PUT: Update student by ID
+    function updateStudent() {
+        const id = document.getElementById('updateId').value;
+        const name = document.getElementById('updateName').value;
+        const email = document.getElementById('updateEmail').value;
+        const age = parseInt(document.getElementById('updateAge').value) || 0;
+
+        fetch(`${apiUrl}/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, age })
+        })
+            .then(res => res.json())
+            .then(() => getAllStudents());
+    }
+
+    // Initial load
+    getAllStudents();
+</script>
+
+</body>
+</html>
